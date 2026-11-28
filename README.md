@@ -13,6 +13,13 @@ Professions, levels, classes and achievements for the Thrall Dressed guild in Wo
 | `seed/` | Starting data (all history up to Nov 22, 2026) and the member list. |
 | `vercel.json` | Runs the refresh daily at 05:55 UTC (9:55 PM Pacific). |
 
+## What's new in 2.0
+
+- The page now has three tabs: **Dashboard** (stats, achievements, classes, levels and a members list), **Professions** (coverage charts and the "Who has what" table) and **PvP Leaderboard** (ranked by PvP rank, then honorable kills). Links like `/#pvp` open a tab directly.
+- The refresh also saves each character's race, active spec, PvP rank, honorable kills and battleground/arena games and wins, in `data/characters.json`. Until the first refresh after you deploy, the page uses a snapshot from Nov 28 (`seed/characters.json`).
+- Games, wins and win % on the PvP tab come from each character's **Player vs Player** page on the Armory (`/character/{name}/pvp`), and clicking a player's row opens their per-battleground breakdown (click it again, or another row, to close it). Win % is rounded down, as on the Armory. If that page can't be read during a refresh, the character keeps their previous numbers.
+- Updating from 1.0: replace the project files with this version and redeploy. No settings or storage changes are needed. Press Refresh once afterwards (or wait for the daily run) to load everyone's PvP data.
+
 ## Set it up (about 20 minutes, no coding)
 
 1. **GitHub**: create a free account at [github.com](https://github.com), then click **New repository**, name it `guild-dashboard`, and create it. On the new repository page, click **uploading an existing file**, drag in **everything inside this folder** (not the folder itself), and click **Commit changes**.

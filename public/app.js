@@ -16,6 +16,10 @@
   const CRAFTS = ['Alchemy', 'Blacksmithing', 'Enchanting', 'Engineering', 'Leatherworking', 'Tailoring'];
   const ARMORY_CHAR = 'https://worldofwarcraft.blizzard.com/en-us/forever/us/armory/character/';
   const LEVEL_BAR = '#d9bc7b';
+  const PVP_RANKS = ['Unranked', 'Scout', 'Grunt', 'Sergeant', 'Senior Sergeant', 'First Sergeant', 'Stone Guard', 'Blood Guard',
+    'Legionnaire', 'Centurion', 'Champion', 'Lieutenant General', 'General', 'Warlord', 'High Warlord'];
+  const rankName = (n) => PVP_RANKS[n] || `Rank ${n}`;
+  const TABS = ['dashboard', 'professions', 'pvp'];
 
   const $ = (id) => document.getElementById(id);
   const classColor = (c) => CLASS_COLORS[c] || '#888';
@@ -24,9 +28,11 @@
 
   // ---------- State ----------
   let rows = [];         // profession rows
+  let charRows = [];     // general character info (level, race, spec, PvP)
   let achievements = [];
   let latest = null;     // ISO time of the latest refresh
-  const state = { q: '', prof: '', kind: 'Primary', cls: '', level: null, sort: 'level', dir: -1 };
+  // Professions tab: q, prof, kind, sort, dir. Dashboard members table: cls, level, mq, msort, mdir.
+  const state = { q: '', prof: '', kind: 'Primary', cls: '', level: null, sort: 'level', dir: -1, mq: '', msort: 'level', mdir: -1, tab: 'dashboard', openPvp: '' };
 
   // ---------- Data ----------
   async function loadData() {
@@ -36,6 +42,7 @@
       const data = await res.json();
       rows = (data.professions && data.professions.rows) || [];
       achievements = (data.achievements && data.achievements.rows) || [];
+      charRows = (data.characters && data.characters.rows) || [];
       latest = (data.professions && data.professions.updated) || rows.map((r) => r.updated).filter(Boolean).sort().pop() || null;
     } catch (e) {
       console.error(e);
@@ -45,9 +52,15 @@
     renderAll();
   }
 
+  // One entry per character: general info plus their primary professions.
   function characters() {
     const by = new Map();
-    for (const r of rows) if (!by.has(r.character)) by.set(r.character, { character: r.character, cls: r.cls, level: r.level });
+    for (const c of charRows) by.set(c.character, { ...c, profs: [] });
+    for (const r of rows) {
+      if (!by.has(r.character)) by.set(r.character, { character: r.character, cls: r.cls, level: r.level, race: '', spec: '', pvpRank: 0, honorableKills: 0, games: 0, wins: 0, profs: [] });
+      if (r.kind === 'Primary') by.get(r.character).profs.push(r);
+    }
+    for (const c of by.values()) c.profs.sort((a, b) => b.skill - a.skill);
     return [...by.values()];
   }
 
@@ -62,10 +75,17 @@
     $('lede-active').textContent = rows.length;
     $('lede-thin').textContent = `${counts.filter((x) => x.n === min).map((x) => x.c).join(', ')} (${min})`;
     $('t-members').textContent = chars.length;
+    const leveled = chars.filter((c) => c.level);
+    const highest = leveled.reduce((a, c) => (!a || c.level > a.level ? c : a), null);
+    $('t-avg').textContent = leveled.length ? Math.round(d3.mean(leveled, (c) => c.level) * 10) / 10 : '—';
+    $('t-avg-sub').textContent = highest ? `Highest: ${highest.character}, ${highest.level}` : '—';
     $('t-prim').textContent = prim.length;
-    $('t-top').textContent = top ? top.skill : '—';
-    $('t-top-who').textContent = top ? `${top.profession} · ${top.character}` : '—';
-    $('t-capped').textContent = rows.filter((r) => r.skill >= r.max).length;
+    $('t-prim-sub').textContent = top ? `Best: ${top.skill} ${top.profession} · ${top.character}` : 'Across all tracked characters';
+    const hk = d3.sum(chars, (c) => c.honorableKills || 0);
+    const fighters = chars.filter((c) => c.honorableKills > 0).length;
+    const ranked = chars.reduce((a, c) => (c.pvpRank > (a ? a.pvpRank : 0) ? c : a), null);
+    $('t-hk').textContent = hk.toLocaleString('en-US');
+    $('t-hk-sub').textContent = `${fighters} member${fighters === 1 ? '' : 's'} with kills` + (ranked ? ` · top rank ${rankName(ranked.pvpRank)}` : '');
     $('updated').textContent = latest
       ? new Date(latest).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
       : '—';
@@ -79,7 +99,7 @@
     chip.hidden = !n;
     chip.textContent = n ? `${n} new` : '';
     const cls = {};
-    for (const r of rows) cls[r.character] = r.cls;
+    for (const c of characters()) cls[c.character] = c.cls;
     const list = $('ach-list');
     list.replaceChildren();
     const sorted = [...achievements].sort((x, y) =>
@@ -260,23 +280,21 @@
   }
 
   // ---------- Filters ----------
-  function toTable() {
+  function toTable(id) {
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    requestAnimationFrame(() => $('roster').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
+    requestAnimationFrame(() => $(id).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
   }
-  function pickClass(cls) { state.cls = state.cls === cls ? '' : cls; renderFiltered(); if (state.cls) toTable(); }
-  function pickLevel(lvl) { state.level = state.level === lvl ? null : lvl; renderFiltered(); if (state.level != null) toTable(); }
+  function pickClass(cls) { state.cls = state.cls === cls ? '' : cls; renderDashboard(); if (state.cls) toTable('members'); }
+  function pickLevel(lvl) { state.level = state.level === lvl ? null : lvl; renderDashboard(); if (state.level != null) toTable('members'); }
   function pickProf(prof, kind) {
     state.prof = state.prof === prof ? '' : prof;
     if (state.prof && kind === 'Secondary' && state.kind === 'Primary') { state.kind = ''; $('show-sec').checked = true; }
-    renderFiltered();
-    if (state.prof) toTable();
+    renderProfessions();
+    if (state.prof) toTable('roster');
   }
 
-  function renderChips() {
-    const box = $('chips');
-    box.replaceChildren();
-    const chip = (label, clear) => {
+  function chipMaker(box) {
+    return (label, clear) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'gp-filter-chip';
       b.setAttribute('aria-label', `Remove filter: ${label}`);
@@ -286,8 +304,19 @@
       b.onclick = clear;
       box.appendChild(b);
     };
-    if (state.cls) chip(`Class: ${state.cls}`, () => { state.cls = ''; renderFiltered(); });
-    if (state.level != null) chip(`Level: ${state.level}`, () => { state.level = null; renderFiltered(); });
+  }
+  function renderMemberChips() {
+    const box = $('member-chips');
+    box.replaceChildren();
+    const chip = chipMaker(box);
+    if (state.cls) chip(`Class: ${state.cls}`, () => { state.cls = ''; renderDashboard(); });
+    if (state.level != null) chip(`Level: ${state.level}`, () => { state.level = null; renderDashboard(); });
+    box.hidden = !box.childNodes.length;
+  }
+  function renderChips() {
+    const box = $('chips');
+    box.replaceChildren();
+    if (state.prof) chipMaker(box)(`Profession: ${state.prof}`, () => { state.prof = ''; renderProfessions(); });
     box.hidden = !box.childNodes.length;
   }
 
@@ -304,9 +333,10 @@
     const tb = $('table-body');
     tb.replaceChildren();
     const s = state;
-    const list = rows.filter((r) =>
+    // Use the freshest level we have for each character.
+    const lvl = new Map(charRows.map((c) => [c.character, c.level]));
+    const list = rows.map((r) => (lvl.has(r.character) ? { ...r, level: lvl.get(r.character) } : r)).filter((r) =>
       (!s.prof || r.profession === s.prof) && (!s.kind || r.kind === s.kind) &&
-      (!s.cls || r.cls === s.cls) && (s.level == null || r.level === s.level) &&
       (!s.q || `${r.character} ${r.profession} ${r.cls}`.toLowerCase().includes(s.q)));
     const num = ['skill', 'level', 'max'].includes(s.sort);
     list.sort((a, b) => (num ? a[s.sort] - b[s.sort] : d3.ascending(a[s.sort], b[s.sort])) * s.dir || d3.ascending(a.character, b.character) || d3.ascending(a.profession, b.profession));
@@ -343,39 +373,223 @@
     }
   }
 
+  // ---------- Members (dashboard) ----------
+  function nameCell(tr, c) {
+    const td = document.createElement('td'); td.className = 'gp-cls';
+    const a = document.createElement('a');
+    a.className = 'gp-link'; a.href = ARMORY_CHAR + encodeURIComponent(slug(c.character));
+    a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = c.character; a.style.color = classColor(c.cls);
+    td.appendChild(a); tr.appendChild(td);
+    return td;
+  }
+  function renderMembers() {
+    renderMemberChips();
+    const tb = $('member-body');
+    tb.replaceChildren();
+    const s = state;
+    const list = characters().filter((c) =>
+      (!s.cls || c.cls === s.cls) && (s.level == null || c.level === s.level) &&
+      (!s.mq || `${c.character} ${c.cls} ${c.spec} ${c.race}`.toLowerCase().includes(s.mq)));
+    const key = (c) => (s.msort === 'profs' ? c.profs.length : c[s.msort]);
+    const num = ['level', 'pvpRank', 'profs'].includes(s.msort);
+    list.sort((a, b) => (num ? (key(a) || 0) - (key(b) || 0) : d3.ascending(key(a) || '', key(b) || '')) * s.mdir || d3.ascending(a.character, b.character));
+    if (!list.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td'); td.colSpan = 7; td.className = 'gp-empty'; td.textContent = 'No characters match these filters.';
+      tr.appendChild(td); tb.appendChild(tr);
+      return;
+    }
+    for (const c of list) {
+      const tr = document.createElement('tr');
+      const td = (text, cls) => { const x = document.createElement('td'); x.textContent = text; if (cls) x.className = cls; tr.appendChild(x); return x; };
+      nameCell(tr, c);
+      td(c.cls, 'gp-cls').style.color = classColor(c.cls);
+      td(c.spec || '—', 'gp-hide-narrow gp-muted');
+      td(c.level || '—');
+      td(c.race || '—', 'gp-hide-narrow gp-muted');
+      td(c.pvpRank ? rankName(c.pvpRank) : '—', 'gp-hide-narrow');
+      td(c.profs.length ? c.profs.map((p) => p.profession).join(' · ') : 'None yet', 'gp-hide-narrow gp-muted');
+      tb.appendChild(tr);
+    }
+  }
+
+  // ---------- PvP leaderboard ----------
+  function renderPvp() {
+    const list = characters().sort((a, b) =>
+      (b.pvpRank || 0) - (a.pvpRank || 0) || (b.honorableKills || 0) - (a.honorableKills || 0) || d3.ascending(a.character, b.character));
+    const podium = $('podium');
+    podium.replaceChildren();
+    list.slice(0, 3).forEach((c, i) => {
+      const card = document.createElement('div');
+      card.className = `gp-card is-${i + 1}`;
+      const place = document.createElement('div'); place.className = 'gp-tile-label'; place.textContent = ['1st place', '2nd place', '3rd place'][i];
+      const name = document.createElement('a');
+      name.className = 'gp-link gp-cls gp-podium-name'; name.href = ARMORY_CHAR + encodeURIComponent(slug(c.character));
+      name.target = '_blank'; name.rel = 'noopener noreferrer'; name.textContent = c.character; name.style.color = classColor(c.cls);
+      const rank = document.createElement('div'); rank.className = 'gp-podium-rank'; rank.textContent = rankName(c.pvpRank || 0);
+      const hk = document.createElement('div'); hk.className = 'gp-tile-sub';
+      hk.textContent = `${(c.honorableKills || 0).toLocaleString('en-US')} honorable kills · ${c.cls}, level ${c.level}`;
+      card.append(place, name, rank, hk);
+      podium.appendChild(card);
+    });
+    const tb = $('pvp-body');
+    tb.replaceChildren();
+    const maxHk = Math.max(1, ...list.map((c) => c.honorableKills || 0));
+    list.forEach((c, i) => {
+      const tr = document.createElement('tr');
+      if (!c.pvpRank && !c.honorableKills) tr.className = 'is-quiet';
+      const td = (text, cls) => { const x = document.createElement('td'); x.textContent = text; if (cls) x.className = cls; tr.appendChild(x); return x; };
+      td(i + 1, 'gp-num gp-pos');
+      nameCell(tr, c);
+      td(c.level || '—', 'gp-hide-narrow');
+      const rk = td('');
+      if (c.pvpRank) { const b = document.createElement('span'); b.className = 'gp-rank-badge'; b.textContent = `${c.pvpRank} · ${rankName(c.pvpRank)}`; rk.appendChild(b); }
+      else { rk.textContent = 'Unranked'; rk.classList.add('gp-muted'); }
+      const hkTd = td('');
+      const wrap = document.createElement('div'); wrap.className = 'gp-bar';
+      const n = document.createElement('span'); n.textContent = (c.honorableKills || 0).toLocaleString('en-US'); n.style.minWidth = '3.2em';
+      const track = document.createElement('div'); track.className = 'gp-bar-track';
+      const fill = document.createElement('div'); fill.className = 'gp-bar-fill';
+      fill.style.width = `${((c.honorableKills || 0) / maxHk) * 100}%`; fill.style.background = 'var(--gold)';
+      track.appendChild(fill); wrap.append(n, track); hkTd.appendChild(wrap);
+      td(c.games ? c.games : '—', 'gp-num gp-hide-narrow');
+      td(c.games ? c.wins : '—', 'gp-num gp-hide-narrow');
+      td(c.games ? `${Math.floor((c.wins / c.games) * 100)}%` : '—', 'gp-num gp-hide-narrow gp-muted');
+      // Click (or Enter/Space) opens this player's battleground breakdown; one open at a time.
+      const open = state.openPvp === c.character;
+      tr.classList.add('gp-row-toggle');
+      if (open) tr.classList.add('is-open');
+      tr.tabIndex = 0;
+      tr.setAttribute('aria-expanded', open ? 'true' : 'false');
+      tr.setAttribute('aria-label', `${c.character}: show battleground breakdown`);
+      const toggle = () => { state.openPvp = open ? '' : c.character; renderPvp(); };
+      tr.addEventListener('click', (e) => { if (!e.target.closest('a')) toggle(); });
+      tr.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); const again = tb.querySelector(`tr[data-name="${CSS.escape(c.character)}"]`); if (again) again.focus(); }
+      });
+      tr.dataset.name = c.character;
+      tb.appendChild(tr);
+      if (open) tb.appendChild(breakdownRow(c));
+    });
+  }
+
+
+  function breakdownRow(c) {
+    const tr = document.createElement('tr');
+    tr.className = 'gp-bg-detail';
+    const cell = document.createElement('td');
+    cell.colSpan = 8;
+    const bgs = [...(c.battlegrounds || [])].sort((x, y) => d3.ascending(x.name, y.name));
+    if (!bgs.length) {
+      const p = document.createElement('p'); p.className = 'gp-muted gp-bg-empty';
+      p.textContent = `${c.character} hasn't played any battlegrounds yet.`;
+      cell.appendChild(p);
+    } else {
+      const table = document.createElement('table');
+      table.className = 'gp-bg-table';
+      const head = document.createElement('tr');
+      for (const [label, cls] of [['Battleground', ''], ['Games', 'gp-num'], ['Wins', 'gp-num'], ['Win %', 'gp-num']]) {
+        const th = document.createElement('th'); th.textContent = label; if (cls) th.className = cls; head.appendChild(th);
+      }
+      const thead = document.createElement('thead'); thead.appendChild(head);
+      const body = document.createElement('tbody');
+      for (const b of bgs) {
+        const r = document.createElement('tr');
+        const add = (text, cls) => { const x = document.createElement('td'); x.textContent = text; if (cls) x.className = cls; r.appendChild(x); };
+        add(b.name);
+        add(b.games, 'gp-num gp-muted');
+        add(b.wins, 'gp-num gp-bg-wins');
+        add(b.games ? `${Math.floor((b.wins / b.games) * 100)}%` : '—', 'gp-num gp-muted');
+        body.appendChild(r);
+      }
+      table.append(thead, body);
+      cell.appendChild(table);
+    }
+    tr.appendChild(cell);
+    return tr;
+  }
+
   // ---------- Render ----------
-  function renderFiltered() {
-    renderChips();
-    renderProfSelect();
+  // Charts measure their card, so each tab is drawn when it is visible.
+  function renderDashboard() {
+    if (state.tab !== 'dashboard') return;
     renderClassPie();
     renderLevels();
+    renderMembers();
+  }
+  function renderProfessions() {
+    if (state.tab !== 'professions') return;
+    renderChips();
+    renderProfSelect();
     renderCoverage('cov-prim', 'Primary');
     renderCoverage('cov-sec', 'Secondary');
     renderTable();
   }
+  function renderCurrent() {
+    if (state.tab === 'dashboard') renderDashboard();
+    else if (state.tab === 'professions') renderProfessions();
+    else renderPvp();
+  }
   function renderAll() {
     renderSummary();
     renderAchievements();
-    renderFiltered();
+    renderCurrent();
+  }
+
+  // ---------- Tabs ----------
+  function showTab(tab, focus) {
+    if (!TABS.includes(tab)) tab = 'dashboard';
+    state.tab = tab;
+    for (const t of TABS) {
+      const btn = $(`tab-${t}`), on = t === tab;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+      $(`panel-${t}`).hidden = !on;
+    }
+    if (focus) $(`tab-${tab}`).focus();
+    const hash = tab === 'dashboard' ? '' : `#${tab}`;
+    if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
+    renderCurrent();
+  }
+  function wireTabs() {
+    TABS.forEach((t, i) => {
+      const btn = $(`tab-${t}`);
+      btn.addEventListener('click', () => showTab(t));
+      btn.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (e.key === 'Home') { e.preventDefault(); showTab(TABS[0], true); }
+        else if (e.key === 'End') { e.preventDefault(); showTab(TABS[TABS.length - 1], true); }
+        else if (step) { e.preventDefault(); showTab(TABS[(i + step + TABS.length) % TABS.length], true); }
+      });
+    });
+    window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+    state.tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard';
+    showTab(state.tab);
   }
 
   // ---------- Controls ----------
   function wire() {
     $('search').addEventListener('input', (e) => { state.q = e.target.value.toLowerCase(); renderTable(); });
-    $('prof-select').addEventListener('change', (e) => { state.prof = e.target.value; renderFiltered(); });
-    $('show-sec').addEventListener('change', (e) => { state.kind = e.target.checked ? '' : 'Primary'; renderFiltered(); });
-    document.querySelectorAll('.gp-table th button[data-sort]').forEach((b) => b.addEventListener('click', () => {
-      const k = b.dataset.sort;
-      state.dir = state.sort === k ? -state.dir : (['skill', 'level', 'max'].includes(k) ? -1 : 1);
-      state.sort = k;
-      document.querySelectorAll('.gp-table th').forEach((th) => th.removeAttribute('aria-sort'));
-      b.parentElement.setAttribute('aria-sort', state.dir > 0 ? 'ascending' : 'descending');
-      renderTable();
-    }));
+    $('member-search').addEventListener('input', (e) => { state.mq = e.target.value.toLowerCase(); renderMembers(); });
+    $('prof-select').addEventListener('change', (e) => { state.prof = e.target.value; renderProfessions(); });
+    $('show-sec').addEventListener('change', (e) => { state.kind = e.target.checked ? '' : 'Primary'; renderProfessions(); });
+    const wireSort = (tableId, sortKey, dirKey, numeric, render) => {
+      document.querySelectorAll(`#${tableId} th button[data-sort]`).forEach((b) => b.addEventListener('click', () => {
+        const k = b.dataset.sort;
+        state[dirKey] = state[sortKey] === k ? -state[dirKey] : (numeric.includes(k) ? -1 : 1);
+        state[sortKey] = k;
+        document.querySelectorAll(`#${tableId} th`).forEach((th) => th.removeAttribute('aria-sort'));
+        b.parentElement.setAttribute('aria-sort', state[dirKey] > 0 ? 'ascending' : 'descending');
+        render();
+      }));
+    };
+    wireSort('prof-table', 'sort', 'dir', ['skill', 'level', 'max'], renderTable);
+    wireSort('member-table', 'msort', 'mdir', ['level', 'pvpRank', 'profs'], renderMembers);
+    wireTabs();
     $('refresh-btn').addEventListener('click', refresh);
     wireAddMember();
     let t;
-    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(renderFiltered, 150); });
+    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(renderCurrent, 150); });
   }
 
   async function refresh() {
@@ -442,6 +656,7 @@
         top.hidden = false;
         top.textContent = `${out.character} joined the roster!`;
         setTimeout(() => { top.hidden = true; }, 8000);
+        showTab('dashboard');
         $('achievements').open = true;
       } catch {
         show("Couldn't reach the server. Nothing was added.", true);

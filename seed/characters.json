@@ -1,0 +1,356 @@
+{
+ "updated": "2026-11-28T18:55:00.000Z",
+ "rows": [
+  {
+   "character": "Arnu Ashvane",
+   "cls": "Paladin",
+   "level": 44,
+   "race": "Undead",
+   "spec": "Holy",
+   "pvpRank": 1,
+   "honorableKills": 1135,
+   "games": 27,
+   "wins": 7,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": [
+    {
+     "name": "Warsong Gulch",
+     "games": 1,
+     "wins": 0,
+     "losses": 1
+    },
+    {
+     "name": "Arathi Basin",
+     "games": 7,
+     "wins": 4,
+     "losses": 3
+    },
+    {
+     "name": "Darkspear Islands",
+     "games": 19,
+     "wins": 3,
+     "losses": 16
+    }
+   ]
+  },
+  {
+   "character": "Biff Baldhead",
+   "cls": "Rogue",
+   "level": 20,
+   "race": "Orc",
+   "spec": "Combat",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Bigmama Moomoo",
+   "cls": "Hunter",
+   "level": 30,
+   "race": "Tauren",
+   "spec": "Marksmanship",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Coolin Boolin",
+   "cls": "Mage",
+   "level": 31,
+   "race": "Troll",
+   "spec": "Frost",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Electro Cutey",
+   "cls": "Shaman",
+   "level": 21,
+   "race": "Orc",
+   "spec": "Enhancement",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Evianne Purafire",
+   "cls": "Mage",
+   "level": 21,
+   "race": "Orc",
+   "spec": "Frost",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Gerry Meandering",
+   "cls": "Hunter",
+   "level": 11,
+   "race": "Windshaper Skyborne",
+   "spec": "Beast Mastery",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Ghoast Dog",
+   "cls": "Priest",
+   "level": 41,
+   "race": "Undead",
+   "spec": "Discipline",
+   "pvpRank": 0,
+   "honorableKills": 169,
+   "games": 3,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": [
+    {
+     "name": "Arathi Basin",
+     "games": 1,
+     "wins": 0,
+     "losses": 1
+    },
+    {
+     "name": "Darkspear Islands",
+     "games": 2,
+     "wins": 0,
+     "losses": 2
+    }
+   ]
+  },
+  {
+   "character": "Hap Hzrd",
+   "cls": "Shaman",
+   "level": 43,
+   "race": "Orc",
+   "spec": "Enhancement",
+   "pvpRank": 0,
+   "honorableKills": 103,
+   "games": 2,
+   "wins": 1,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": [
+    {
+     "name": "Warsong Gulch",
+     "games": 2,
+     "wins": 1,
+     "losses": 1
+    }
+   ]
+  },
+  {
+   "character": "Incon Sistent",
+   "cls": "Druid",
+   "level": 12,
+   "race": "Tauren",
+   "spec": "Feral Combat",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Incon Solable",
+   "cls": "Priest",
+   "level": 48,
+   "race": "Undead",
+   "spec": "Discipline",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Incon Trovertible",
+   "cls": "Shaman",
+   "level": 16,
+   "race": "Tauren",
+   "spec": "Restoration",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Kraid Felman",
+   "cls": "Warlock",
+   "level": 11,
+   "race": "Orc",
+   "spec": "Demonology",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Moriar Felman",
+   "cls": "Paladin",
+   "level": 42,
+   "race": "Undead",
+   "spec": "Protection",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Reese Withershock",
+   "cls": "Shaman",
+   "level": 31,
+   "race": "Windshaper Skyborne",
+   "spec": "Enhancement",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Shibito Duskblade",
+   "cls": "Paladin",
+   "level": 29,
+   "race": "Undead",
+   "spec": "Holy",
+   "pvpRank": 0,
+   "honorableKills": 38,
+   "games": 1,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": [
+    {
+     "name": "Warsong Gulch",
+     "games": 1,
+     "wins": 0,
+     "losses": 1
+    }
+   ]
+  },
+  {
+   "character": "Slate Fistcrunch",
+   "cls": "Warrior",
+   "level": 13,
+   "race": "Tauren",
+   "spec": "",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Stever Winn",
+   "cls": "Hunter",
+   "level": 40,
+   "race": "Orc",
+   "spec": "Beast Mastery",
+   "pvpRank": 3,
+   "honorableKills": 3174,
+   "games": 56,
+   "wins": 36,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": [
+    {
+     "name": "Warsong Gulch",
+     "games": 18,
+     "wins": 14,
+     "losses": 4
+    },
+    {
+     "name": "Arathi Basin",
+     "games": 18,
+     "wins": 14,
+     "losses": 4
+    },
+    {
+     "name": "Darkspear Islands",
+     "games": 20,
+     "wins": 8,
+     "losses": 12
+    }
+   ]
+  },
+  {
+   "character": "Succubi Senpai",
+   "cls": "Warlock",
+   "level": 30,
+   "race": "Orc",
+   "spec": "Affliction",
+   "pvpRank": 0,
+   "honorableKills": 0,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  },
+  {
+   "character": "Swanky Pantz",
+   "cls": "Rogue",
+   "level": 39,
+   "race": "Orc",
+   "spec": "Assassination",
+   "pvpRank": 0,
+   "honorableKills": 141,
+   "games": 2,
+   "wins": 1,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": [
+    {
+     "name": "Warsong Gulch",
+     "games": 1,
+     "wins": 0,
+     "losses": 1
+    },
+    {
+     "name": "Arathi Basin",
+     "games": 1,
+     "wins": 1,
+     "losses": 0
+    }
+   ]
+  },
+  {
+   "character": "Toyt Arisen",
+   "cls": "Warrior",
+   "level": 32,
+   "race": "Undead",
+   "spec": "Arms",
+   "pvpRank": 0,
+   "honorableKills": 3,
+   "games": 0,
+   "wins": 0,
+   "updated": "2026-11-28T18:55:00.000Z",
+   "battlegrounds": []
+  }
+ ]
+}

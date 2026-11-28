@@ -2,7 +2,7 @@
 // and records a "joined the guild" achievement.
 // POST JSON: { "name": "Arnette Fizzlebeef", "password": "..." }
 import { timingSafeEqual } from 'node:crypto';
-import { readCharacter, nameFromSlug, slugFromName } from '../lib/armory.js';
+import { readCharacter, readPvp, withPvp, nameFromSlug, slugFromName, characterRow } from '../lib/armory.js';
 import { load, save, storageConfigured } from '../lib/store.js';
 
 const GUILD_SLUG = 'thrall-dressed';
@@ -46,7 +46,8 @@ export default async function handler(req, res) {
     const prevProfs = (await load('professions')) || { rows: [] };
     const memberData = (await load('members')) || { members: [] };
     const members = new Set(memberData.members || []);
-    const tracked = new Set((prevProfs.rows || []).map((r) => slugFromName(r.character)));
+    const prevCharRows = ((await load('characters')) || { rows: [] }).rows || [];
+    const tracked = new Set([...(prevProfs.rows || []), ...prevCharRows].map((r) => slugFromName(r.character)));
     if (members.has(slug) || tracked.has(slug)) {
       return fail(res, 409, `${nameFromSlug(slug)} is already on the roster.`);
     }
@@ -76,6 +77,11 @@ export default async function handler(req, res) {
         character, cls: page.data.cls, level: page.data.level, ...p, updated: NOW,
       }));
       await save('professions', { ...prevProfs, rows: [...(prevProfs.rows || []), ...newRows] });
+      const prevChars = (await load('characters')) || { rows: [] };
+      const others = (prevChars.rows || []).filter((r) => r.character !== character);
+      let bgs = null;
+      try { bgs = await readPvp(slug); } catch { bgs = null; }
+      await save('characters', { ...prevChars, rows: [...others, characterRow(withPvp(page.data, bgs), NOW)] });
     }
 
     // 3. Record the "joined the guild" achievement.

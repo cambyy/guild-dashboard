@@ -2,7 +2,7 @@
 // Runs daily via Vercel Cron (see vercel.json) and when someone presses Refresh on the dashboard.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fetchCharacter, mapLimit, slugFromName } from '../lib/armory.js';
+import { fetchCharacter, readPvp, withPvp, mapLimit, slugFromName, characterRow } from '../lib/armory.js';
 import { load, save, storageConfigured } from '../lib/store.js';
 
 const LEVEL_MILESTONES = [10, 20, 30, 40, 50, 60];
@@ -54,16 +54,28 @@ async function run(req, res) {
   const added = (await load('members')) || {};
   for (const m of added.members || []) slugs.add(m);
   for (const r of prevProfs.rows || []) slugs.add(slugFromName(r.character));
+  const prevChars = new Map((((await load('characters')) || {}).rows || []).map((r) => [r.character, r]));
+  for (const name of prevChars.keys()) slugs.add(slugFromName(name));
   for (const s of status.skipped || []) slugs.add(s);
   const list = [...slugs].sort();
 
   const started = Date.now();
-  const results = await mapLimit(list, 6, (slug) => (Date.now() - started > 40000 ? null : fetchCharacter(slug)));
+  const results = await mapLimit(list, 6, async (slug) => {
+    if (Date.now() - started > 40000) return null;
+    const c = await fetchCharacter(slug);
+    if (!c) return null;
+    // Battleground games and wins live on the character's separate Player vs Player page.
+    let bgs = null;
+    try { bgs = await readPvp(slug); } catch { bgs = null; }
+    return withPvp(c, bgs, prevChars.get(c.character));
+  });
   const NOW = new Date().toISOString();
   const rows = [];
+  const chars = [];
   const skipped = [];
   results.forEach((c, i) => {
     if (!c) { skipped.push(list[i]); return; }
+    chars.push(characterRow(c, NOW));
     for (const p of c.professions) {
       rows.push({ character: c.character, cls: c.cls, level: c.level, ...p, updated: NOW });
     }
@@ -100,6 +112,7 @@ async function run(req, res) {
   }
 
   await save('professions', { updated: NOW, rows });
+  await save('characters', { updated: NOW, rows: chars });
   await save('achievements', { rows: [...(prevAch.rows || []), ...fresh] });
   await save('status', { updated: NOW, read: readCount, skipped });
 
