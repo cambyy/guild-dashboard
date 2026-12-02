@@ -55,7 +55,8 @@
   // One entry per character: general info plus their primary professions.
   function characters() {
     const by = new Map();
-    for (const c of charRows) by.set(c.character, { ...c, profs: [] });
+    const SPEC_NAMES = { 'Shadow Magic': 'Shadow' }; // in case saved data has the Armory's tree name
+    for (const c of charRows) by.set(c.character, { ...c, spec: SPEC_NAMES[c.spec] || c.spec, profs: [] });
     for (const r of rows) {
       if (!by.has(r.character)) by.set(r.character, { character: r.character, cls: r.cls, level: r.level, race: '', spec: '', pvpRank: 0, honorableKills: 0, games: 0, wins: 0, profs: [] });
       if (r.kind === 'Primary') by.get(r.character).profs.push(r);
@@ -469,45 +470,50 @@
       });
       tr.dataset.name = c.character;
       tb.appendChild(tr);
-      if (open) tb.appendChild(breakdownRow(c));
+      if (open) tb.append(...breakdownRows(c));
     });
   }
 
 
-  function breakdownRow(c) {
-    const tr = document.createElement('tr');
-    tr.className = 'gp-bg-detail';
-    const cell = document.createElement('td');
-    cell.colSpan = 8;
+  // The breakdown is extra rows of the leaderboard itself, so its columns line up with the table's:
+  // battleground names sit in the Character column; games, wins and win % in theirs.
+  function breakdownRows(c) {
     const bgs = [...(c.battlegrounds || [])].sort((x, y) => d3.ascending(x.name, y.name));
+    const row = (cls, cells) => {
+      const tr = document.createElement('tr');
+      tr.className = `gp-bg-detail ${cls}`;
+      for (const [tag, text, cellCls, span] of cells) {
+        const x = document.createElement(tag);
+        if (text instanceof Node) x.appendChild(text); else x.textContent = text;
+        if (cellCls) x.className = cellCls;
+        if (span) x.colSpan = span;
+        tr.appendChild(x);
+      }
+      return tr;
+    };
     if (!bgs.length) {
-      const p = document.createElement('p'); p.className = 'gp-muted gp-bg-empty';
-      p.textContent = `${c.character} hasn't played any battlegrounds yet.`;
-      cell.appendChild(p);
-    } else {
-      const table = document.createElement('table');
-      table.className = 'gp-bg-table';
-      const head = document.createElement('tr');
-      for (const [label, cls] of [['Battleground', ''], ['Games', 'gp-num'], ['Wins', 'gp-num'], ['Win %', 'gp-num']]) {
-        const th = document.createElement('th'); th.textContent = label; if (cls) th.className = cls; head.appendChild(th);
-      }
-      const thead = document.createElement('thead'); thead.appendChild(head);
-      const body = document.createElement('tbody');
-      for (const b of bgs) {
-        const r = document.createElement('tr');
-        const add = (text, cls) => { const x = document.createElement('td'); x.textContent = text; if (cls) x.className = cls; r.appendChild(x); };
-        add(b.name);
-        add(b.games, 'gp-num gp-muted');
-        add(b.wins, 'gp-num gp-bg-wins');
-        add(b.games ? `${Math.floor((b.wins / b.games) * 100)}%` : '—', 'gp-num gp-muted');
-        body.appendChild(r);
-      }
-      table.append(thead, body);
-      cell.appendChild(table);
+      return [row('is-last', [['td', ''], ['td', `${c.character} hasn't played any battlegrounds yet.`, 'gp-muted', 7]])];
     }
-    tr.appendChild(cell);
-    return tr;
+    const out = [row('gp-bg-head', [
+      ['td', ''], ['th', 'Battleground'], ['td', '', 'gp-hide-narrow'], ['td', ''], ['td', ''],
+      ['th', 'Games', 'gp-num gp-hide-narrow'], ['th', 'Wins', 'gp-num gp-hide-narrow'], ['th', 'Win %', 'gp-num gp-hide-narrow'],
+    ])];
+    bgs.forEach((b, i) => {
+      const pct = b.games ? `${Math.floor((b.wins / b.games) * 100)}%` : '—';
+      const name = document.createDocumentFragment();
+      name.append(b.name);
+      const narrow = document.createElement('span');
+      narrow.className = 'gp-show-narrow gp-muted';
+      narrow.textContent = ` · ${b.wins} of ${b.games} won (${pct})`;
+      name.appendChild(narrow);
+      out.push(row(i === bgs.length - 1 ? 'is-last' : '', [
+        ['td', ''], ['td', name], ['td', '', 'gp-hide-narrow'], ['td', ''], ['td', ''],
+        ['td', b.games, 'gp-num gp-hide-narrow gp-muted'], ['td', b.wins, 'gp-num gp-hide-narrow gp-bg-wins'], ['td', pct, 'gp-num gp-hide-narrow gp-muted'],
+      ]));
+    });
+    return out;
   }
+
 
   // ---------- Render ----------
   // Charts measure their card, so each tab is drawn when it is visible.

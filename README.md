@@ -13,12 +13,18 @@ Professions, levels, classes and achievements for the Thrall Dressed guild in Wo
 | `seed/` | Starting data (all history up to Nov 22, 2026) and the member list. |
 | `vercel.json` | Runs the refresh daily at 05:55 UTC (9:55 PM Pacific). |
 
-## What's new in 2.0
+## What's new in v0.2
+
+- **Spec** is now the talent tree with the most points spent. The Armory marks every tree with points in it as active, so v0.1 sometimes showed a minor tree (for example Holy instead of Retribution). The priest tree the Armory calls "Shadow Magic" is shown as Shadow. The included snapshot has the corrected specs; the next refresh updates everyone.
+- The battleground breakdown on the PvP Leaderboard now opens as rows of the leaderboard itself, so Battleground lines up with the Character column and Games, Wins and Win % line up with the columns above. On phones, each battleground shows its wins and win % next to its name.
+- Updating from v0.1: replace the project files and redeploy. No settings changes.
+
+## What's new in v0.1
 
 - The page now has three tabs: **Dashboard** (stats, achievements, classes, levels and a members list), **Professions** (coverage charts and the "Who has what" table) and **PvP Leaderboard** (ranked by PvP rank, then honorable kills). Links like `/#pvp` open a tab directly.
 - The refresh also saves each character's race, active spec, PvP rank, honorable kills and battleground/arena games and wins, in `data/characters.json`. Until the first refresh after you deploy, the page uses a snapshot from Nov 28 (`seed/characters.json`).
 - Games, wins and win % on the PvP tab come from each character's **Player vs Player** page on the Armory (`/character/{name}/pvp`), and clicking a player's row opens their per-battleground breakdown (click it again, or another row, to close it). Win % is rounded down, as on the Armory. If that page can't be read during a refresh, the character keeps their previous numbers.
-- Updating from 1.0: replace the project files with this version and redeploy. No settings or storage changes are needed. Press Refresh once afterwards (or wait for the daily run) to load everyone's PvP data.
+- Updating from the first release: replace the project files with this version and redeploy. No settings or storage changes are needed. Press Refresh once afterwards (or wait for the daily run) to load everyone's PvP data.
 
 ## Set it up (about 20 minutes, no coding)
 

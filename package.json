@@ -1,6 +1,6 @@
 {
   "name": "guild-dashboard",
-  "version": "2.0.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Thrall Dressed guild dashboard: members, professions, PvP rankings and achievements from the WoW: Forever Armory.",
   "type": "module",

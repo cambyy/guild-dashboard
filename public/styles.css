@@ -163,12 +163,11 @@ body { font-family: var(--font); font-size: var(--body); line-height: 1.45; padd
 .gp-row-toggle { cursor: pointer; }
 .gp-row-toggle:focus-visible td { outline: none; background: rgba(217, 188, 123, .08); }
 .gp-table tbody tr.is-open td { background: rgba(217, 188, 123, .06); border-bottom-color: transparent; }
-.gp-table tbody tr.gp-bg-detail td { background: var(--track); padding: var(--gap-sm) var(--gap-lg) var(--gap-md); white-space: normal; }
+.gp-table tbody tr.gp-bg-detail td, .gp-table tbody tr.gp-bg-detail th { background: var(--track); border-bottom: 1px solid var(--row-line); }
 .gp-table tbody tr.gp-bg-detail:hover td { background: var(--track); }
-.gp-bg-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.gp-bg-table th { position: static; background: transparent; text-align: left; color: var(--gold); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-.gp-bg-table td { padding: 8px; border-bottom: 1px solid var(--row-line); }
-.gp-bg-table tbody tr:nth-child(odd) td { background: rgba(255, 255, 255, .025); }
-.gp-bg-table th.gp-num, .gp-bg-table td.gp-num { text-align: right; }
+.gp-table tbody tr.gp-bg-detail.is-last td { border-bottom: 1px solid var(--line); }
+.gp-table tbody tr.gp-bg-head th { position: static; text-align: left; color: var(--gold); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; font-weight: 500; padding-top: 10px; padding-bottom: 6px; }
+.gp-table tbody tr.gp-bg-head th.gp-num { text-align: right; }
 .gp-bg-wins { color: #5fd35f; }
-.gp-bg-empty { margin: 4px 0; }
+.gp-show-narrow { display: none; }
+@media (max-width: 640px) { .gp-show-narrow { display: inline; } }
